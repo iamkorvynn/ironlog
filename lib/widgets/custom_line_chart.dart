@@ -17,13 +17,15 @@ class CustomLineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final secondary = AppTheme.secondaryTextColor(context);
+
     if (points.length < 2) {
       return SizedBox(
         height: height,
-        child: const Center(
+        child: Center(
           child: Text(
             'Log at least 2 sessions to see progress curve',
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+            style: TextStyle(color: secondary, fontSize: 13),
           ),
         ),
       );
@@ -33,7 +35,13 @@ class CustomLineChart extends StatelessWidget {
       height: height,
       child: CustomPaint(
         size: Size.infinite,
-        painter: _LineChartPainter(points: points, unit: unit),
+        painter: _LineChartPainter(
+          points: points,
+          unit: unit,
+          gridColor: AppTheme.borderColor(context),
+          labelColor: secondary,
+          dotFillColor: AppTheme.cardColor(context),
+        ),
       ),
     );
   }
@@ -42,8 +50,17 @@ class CustomLineChart extends StatelessWidget {
 class _LineChartPainter extends CustomPainter {
   final List<ExerciseProgressPoint> points;
   final String unit;
+  final Color gridColor;
+  final Color labelColor;
+  final Color dotFillColor;
 
-  _LineChartPainter({required this.points, required this.unit});
+  _LineChartPainter({
+    required this.points,
+    required this.unit,
+    required this.gridColor,
+    required this.labelColor,
+    required this.dotFillColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -58,47 +75,135 @@ class _LineChartPainter extends CustomPainter {
       maxVal += 5;
     }
 
-    final double padding = 20;
-    final double chartWidth = size.width - (padding * 2);
-    final double chartHeight = size.height - (padding * 2);
+    const double leftPadding = 42;
+    const double rightPadding = 16;
+    const double topPadding = 16;
+    const double bottomPadding = 24;
+    final double chartWidth = size.width - leftPadding - rightPadding;
+    final double chartHeight = size.height - topPadding - bottomPadding;
 
-    final linePaint = Paint()
-      ..color = AppTheme.primaryOrange
-      ..strokeWidth = 3
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
+    // Horizontal gridlines & Y-axis labels
+    final gridPaint = Paint()
+      ..color = gridColor.withValues(alpha: 0.45)
+      ..strokeWidth = 1;
 
-    final dotPaint = Paint()
-      ..color = AppTheme.accentGold
-      ..style = PaintingStyle.fill;
+    for (int g = 0; g < 3; g++) {
+      final frac = g / 2;
+      final y = topPadding + frac * chartHeight;
+      canvas.drawLine(
+        Offset(leftPadding, y),
+        Offset(size.width - rightPadding, y),
+        gridPaint,
+      );
+      final labelVal = maxVal - frac * (maxVal - minVal);
+      final tp = TextPainter(
+        text: TextSpan(
+          text: labelVal.toStringAsFixed(0),
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            color: labelColor,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(0, y - tp.height / 2));
+    }
 
-    final path = Path();
+    final linePath = Path();
+    final areaPath = Path();
     final List<Offset> offsets = [];
 
     for (int i = 0; i < points.length; i++) {
-      final x = padding + (i / (points.length - 1)) * chartWidth;
+      final x = leftPadding + (i / (points.length - 1)) * chartWidth;
       final normalizedY = (values[i] - minVal) / (maxVal - minVal);
-      final y = size.height - padding - (normalizedY * chartHeight);
+      final y = topPadding + chartHeight - (normalizedY * chartHeight);
       final pt = Offset(x, y);
       offsets.add(pt);
 
       if (i == 0) {
-        path.moveTo(pt.dx, pt.dy);
+        linePath.moveTo(pt.dx, pt.dy);
+        areaPath.moveTo(pt.dx, topPadding + chartHeight);
+        areaPath.lineTo(pt.dx, pt.dy);
       } else {
-        path.lineTo(pt.dx, pt.dy);
+        linePath.lineTo(pt.dx, pt.dy);
+        areaPath.lineTo(pt.dx, pt.dy);
       }
     }
 
-    canvas.drawPath(path, linePaint);
+    areaPath.lineTo(offsets.last.dx, topPadding + chartHeight);
+    areaPath.close();
 
-    for (final pt in offsets) {
-      canvas.drawCircle(pt, 5, dotPaint);
+    final areaPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          AppTheme.accentGold.withValues(alpha: 0.28),
+          AppTheme.accentGold.withValues(alpha: 0.0),
+        ],
+      ).createShader(
+          Rect.fromLTWH(leftPadding, topPadding, chartWidth, chartHeight));
+
+    canvas.drawPath(areaPath, areaPaint);
+
+    final linePaint = Paint()
+      ..color = AppTheme.accentGold
+      ..strokeWidth = 3
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    canvas.drawPath(linePath, linePaint);
+
+    // Draw intermediate dots in gold-bordered dark fill
+    final dotStroke = Paint()
+      ..color = AppTheme.accentGold
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke;
+    final dotFill = Paint()
+      ..color = dotFillColor
+      ..style = PaintingStyle.fill;
+
+    for (int i = 0; i < offsets.length - 1; i++) {
+      canvas.drawCircle(offsets[i], 4, dotFill);
+      canvas.drawCircle(offsets[i], 4, dotStroke);
     }
+
+    // Highlight latest point in PR green
+    final lastPt = offsets.last;
+    canvas.drawCircle(
+      lastPt,
+      8,
+      Paint()..color = AppTheme.accentGreen.withValues(alpha: 0.22),
+    );
+    canvas.drawCircle(
+      lastPt,
+      4.5,
+      Paint()..color = AppTheme.accentGreen,
+    );
+
+    // First and last date labels on X-axis
+    void paintXLabel(DateTime date, double x, Color color) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: '${date.month}/${date.day}',
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final clampedX = (x - tp.width / 2).clamp(0.0, size.width - tp.width);
+      tp.paint(canvas, Offset(clampedX, size.height - tp.height));
+    }
+
+    paintXLabel(points.first.date, offsets.first.dx, labelColor);
+    paintXLabel(points.last.date, offsets.last.dx, AppTheme.accentGreen);
   }
 
   @override
   bool shouldRepaint(covariant _LineChartPainter oldDelegate) => true;
 }
-
-
-// Anti-aliased canvas rendering

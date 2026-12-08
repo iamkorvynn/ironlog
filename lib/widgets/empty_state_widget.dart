@@ -19,6 +19,8 @@ class EmptyStateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final secondary = AppTheme.secondaryTextColor(context);
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32.0),
@@ -28,27 +30,29 @@ class EmptyStateWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppTheme.darkSurfaceElevated,
+                color: AppTheme.accentGold.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppTheme.darkCardBorder),
+                border: Border.all(
+                  color: AppTheme.accentGold.withValues(alpha: 0.3),
+                ),
               ),
-              child: Icon(icon, size: 48, color: AppTheme.primaryOrange),
+              child: Icon(icon, size: 44, color: AppTheme.accentGold),
             ),
             const SizedBox(height: 20),
             Text(
               title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+              style: AppTheme.headlineStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: AppTheme.textSecondary,
+                color: secondary,
                 height: 1.4,
               ),
               textAlign: TextAlign.center,
@@ -57,7 +61,7 @@ class EmptyStateWidget extends StatelessWidget {
               const SizedBox(height: 24),
               ElevatedButton.icon(
                 onPressed: onButtonPressed,
-                icon: const Icon(Icons.add),
+                icon: const Icon(Icons.play_arrow_rounded),
                 label: Text(buttonLabel!),
               ),
             ],

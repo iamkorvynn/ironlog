@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ironlog/utils/app_theme.dart';
 
 class ConfirmDialog extends StatelessWidget {
   final String title;
@@ -17,8 +18,18 @@ class ConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(title),
-      content: Text(content),
+      title: Text(
+        title,
+        style: AppTheme.headlineStyle(fontSize: 22, fontWeight: FontWeight.w800),
+      ),
+      content: Text(
+        content,
+        style: TextStyle(
+          fontSize: 14,
+          color: AppTheme.secondaryTextColor(context),
+          height: 1.4,
+        ),
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
@@ -26,8 +37,14 @@ class ConfirmDialog extends StatelessWidget {
         ),
         ElevatedButton(
           style: isDestructive
-              ? ElevatedButton.styleFrom(backgroundColor: Colors.red)
-              : null,
+              ? ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.accentRed,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(0, 44),
+                )
+              : ElevatedButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                ),
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(confirmLabel),
         ),

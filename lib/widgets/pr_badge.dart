@@ -10,21 +10,21 @@ class PrBadge extends StatelessWidget {
     super.key,
     required this.label,
     this.isGold = true,
-    this.fontSize = 10,
+    this.fontSize = 11,
   });
 
   @override
   Widget build(BuildContext context) {
     final bgColor = isGold
-        ? AppTheme.accentGold.withValues(alpha: 0.2)
-        : AppTheme.accentGreen.withValues(alpha: 0.2);
+        ? AppTheme.accentGold.withValues(alpha: 0.16)
+        : AppTheme.accentGreen.withValues(alpha: 0.16);
     final fgColor = isGold ? AppTheme.accentGold : AppTheme.accentGreen;
     final borderColor = isGold
         ? AppTheme.accentGold.withValues(alpha: 0.4)
         : AppTheme.accentGreen.withValues(alpha: 0.4);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(6),
@@ -42,9 +42,10 @@ class PrBadge extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
+              fontFamily: 'sans-serif-condensed',
               color: fgColor,
               fontSize: fontSize,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               letterSpacing: 0.5,
             ),
           ),
@@ -53,6 +54,3 @@ class PrBadge extends StatelessWidget {
     );
   }
 }
-
-
-// Visual alignment polish

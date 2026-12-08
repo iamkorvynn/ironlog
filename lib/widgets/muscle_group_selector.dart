@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ironlog/utils/constants.dart';
 import 'package:ironlog/utils/app_theme.dart';
+import 'package:ironlog/utils/constants.dart';
 
 class MuscleGroupSelector extends StatelessWidget {
   final String selected;
@@ -14,6 +14,10 @@ class MuscleGroupSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final surface = AppTheme.cardColor(context);
+    final border = AppTheme.borderColor(context);
+    final secondary = AppTheme.secondaryTextColor(context);
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -22,14 +26,29 @@ class MuscleGroupSelector extends StatelessWidget {
           final isSelected = group == selected;
           return Padding(
             padding: const EdgeInsets.only(right: 8.0),
-            child: FilterChip(
-              label: Text(group),
-              selected: isSelected,
-              onSelected: (_) => onSelected(group),
-              selectedColor: AppTheme.primaryOrange,
-              labelStyle: TextStyle(
-                color: isSelected ? Colors.black : Colors.white,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => onSelected(group),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: isSelected ? AppTheme.accentGold : surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: isSelected ? AppTheme.accentGold : border,
+                  ),
+                ),
+                child: Text(
+                  group,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected ? AppTheme.onGold : secondary,
+                  ),
+                ),
               ),
             ),
           );

@@ -11,6 +11,8 @@ class RestDayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final secondary = AppTheme.secondaryTextColor(context);
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Padding(
@@ -19,15 +21,16 @@ class RestDayCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                color: Colors.teal.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
+                color: AppTheme.accentGold.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
-                Icons.bedtime_outlined,
-                color: Colors.tealAccent,
-                size: 20,
+                Icons.self_improvement_rounded,
+                color: AppTheme.accentGold,
+                size: 24,
               ),
             ),
             const SizedBox(width: 14),
@@ -36,19 +39,29 @@ class RestDayCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Recovery & Suggestion',
+                    'Next Suggested Rest',
                     style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.accentGold,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Recovery & Suggestion',
+                    style: AppTheme.headlineStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     advice,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppTheme.textSecondary,
-                      height: 1.3,
+                      color: secondary,
+                      height: 1.35,
                     ),
                   ),
                 ],
@@ -60,6 +73,3 @@ class RestDayCard extends StatelessWidget {
     );
   }
 }
-
-
-// Calming recovery palette
