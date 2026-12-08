@@ -5,6 +5,7 @@ import 'package:ironlog/screens/exercises_screen.dart';
 import 'package:ironlog/screens/stats_screen.dart';
 import 'package:ironlog/screens/settings_screen.dart';
 import 'package:ironlog/services/rest_timer_service.dart';
+import 'package:ironlog/utils/app_theme.dart';
 import 'package:ironlog/widgets/rest_timer_mini_bar.dart';
 
 class MainScaffold extends StatefulWidget {
@@ -43,42 +44,50 @@ class _MainScaffoldState extends State<MainScaffold> {
 
     return Scaffold(
       body: screens[_currentIndex],
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          RestTimerMiniBar(timerService: RestTimerService()),
-          NavigationBar(
-            selectedIndex: _currentIndex,
-            onDestinationSelected: setTab,
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.dashboard_outlined),
-                selectedIcon: Icon(Icons.dashboard),
-                label: 'Dashboard',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.fitness_center_outlined),
-                selectedIcon: Icon(Icons.fitness_center),
-                label: 'Workouts',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.format_list_bulleted_outlined),
-                selectedIcon: Icon(Icons.format_list_bulleted),
-                label: 'Exercises',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.bar_chart_outlined),
-                selectedIcon: Icon(Icons.bar_chart),
-                label: 'Stats',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                selectedIcon: Icon(Icons.settings),
-                label: 'Settings',
-              ),
-            ],
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: AppTheme.borderColor(context)),
           ),
-        ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RestTimerMiniBar(timerService: RestTimerService()),
+            NavigationBar(
+              selectedIndex: _currentIndex,
+              onDestinationSelected: setTab,
+              height: 68,
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.dashboard_outlined),
+                  selectedIcon: Icon(Icons.dashboard_rounded),
+                  label: 'Dashboard',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.fitness_center_outlined),
+                  selectedIcon: Icon(Icons.fitness_center_rounded),
+                  label: 'Workouts',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.format_list_bulleted_outlined),
+                  selectedIcon: Icon(Icons.format_list_bulleted_rounded),
+                  label: 'Exercises',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.trending_up_outlined),
+                  selectedIcon: Icon(Icons.trending_up_rounded),
+                  label: 'Stats',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.settings_outlined),
+                  selectedIcon: Icon(Icons.settings_rounded),
+                  label: 'Settings',
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
