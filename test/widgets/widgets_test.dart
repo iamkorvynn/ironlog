@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ironlog/models/exercise.dart';
+import 'package:ironlog/models/personal_record.dart';
 import 'package:ironlog/models/workout.dart';
+import 'package:ironlog/models/workout_exercise.dart';
+import 'package:ironlog/models/workout_set.dart';
 import 'package:ironlog/models/streak_info.dart';
 import 'package:ironlog/models/weekly_stats.dart';
 import 'package:ironlog/models/exercise_progress_point.dart';
 import 'package:ironlog/services/database_service.dart';
+import 'package:ironlog/services/rest_timer_service.dart';
 import 'package:ironlog/widgets/pr_badge.dart';
 import 'package:ironlog/widgets/volume_chip.dart';
 import 'package:ironlog/widgets/metric_card.dart';
@@ -16,6 +20,9 @@ import 'package:ironlog/widgets/exercise_card.dart';
 import 'package:ironlog/widgets/workout_card.dart';
 import 'package:ironlog/widgets/streak_banner.dart';
 import 'package:ironlog/widgets/rest_day_card.dart';
+import 'package:ironlog/widgets/rest_timer_mini_bar.dart';
+import 'package:ironlog/widgets/rest_timer_sheet.dart';
+import 'package:ironlog/widgets/set_row_widget.dart';
 import 'package:ironlog/widgets/custom_bar_chart.dart';
 import 'package:ironlog/widgets/custom_line_chart.dart';
 import 'package:ironlog/widgets/muscle_group_selector.dart';
@@ -283,6 +290,143 @@ void main() {
       await tester.tap(find.text('Chest'));
       await tester.pumpAndSettle();
       expect(selected, 'Chest');
+    });
+  });
+
+  group('WorkoutCard PR and exercise count', () {
+    testWidgets('displays PR badge and exercise count when present', (tester) async {
+      final w = Workout(
+        id: 'w_pr',
+        name: 'Upper Power',
+        startTime: DateTime(2026, 12, 8, 9, 0),
+        durationSeconds: 3000,
+        totalVolumeKg: 6200,
+        totalSets: 8,
+        exercises: const [
+          WorkoutExercise(
+            id: 'we1',
+            workoutId: 'w_pr',
+            exerciseId: 'builtin_bench_press',
+            exerciseName: 'Bench Press',
+            muscleGroup: 'Chest',
+            orderIndex: 0,
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(_wrap(
+        WorkoutCard(
+          workout: w,
+          unit: 'kg',
+          hasPr: true,
+          onTap: () {},
+        ),
+      ));
+
+      expect(find.text('Upper Power'), findsOneWidget);
+      expect(find.text('PR'), findsOneWidget);
+      expect(find.text('1 exercise'), findsOneWidget);
+      expect(find.text('8'), findsOneWidget);
+    });
+  });
+
+  group('ExerciseCard PR display', () {
+    testWidgets('displays Best 1RM and PR badge when best1RmPr is provided', (tester) async {
+      final ex = Exercise(
+        id: 'e_pr',
+        name: 'Bench Press',
+        muscleGroup: 'Chest',
+        createdAt: DateTime(2026, 12, 8),
+      );
+      final pr = PersonalRecord(
+        id: 'pr1',
+        exerciseId: 'e_pr',
+        exerciseName: 'Bench Press',
+        recordType: 'oneRepMax',
+        value: 120.0,
+        weightKg: 105.0,
+        reps: 5,
+        achievedAt: DateTime(2026, 12, 8),
+        workoutId: 'w1',
+      );
+
+      await tester.pumpWidget(_wrap(
+        ExerciseCard(
+          exercise: ex,
+          best1RmPr: pr,
+          unit: 'kg',
+          onTap: () {},
+        ),
+      ));
+
+      expect(find.text('PR'), findsOneWidget);
+      expect(find.text('Best 1RM'), findsOneWidget);
+      expect(find.text('120 kg'), findsOneWidget);
+    });
+  });
+
+  group('SetRowWidget', () {
+    testWidgets('renders set inputs and handles toggle complete and delete', (tester) async {
+      bool toggled = false;
+      bool deleted = false;
+      const setItem = WorkoutSet(
+        id: 's1',
+        workoutExerciseId: 'we1',
+        setOrder: 2,
+        weightKg: 80.0,
+        reps: 5,
+        isCompleted: false,
+      );
+
+      await tester.pumpWidget(_wrap(
+        SetRowWidget(
+          set: setItem,
+          unit: 'kg',
+          onUpdate: (_) {},
+          onToggleComplete: () => toggled = true,
+          onDelete: () => deleted = true,
+        ),
+      ));
+
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('80'), findsOneWidget);
+      expect(find.text('5'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.check_rounded));
+      expect(toggled, isTrue);
+
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      expect(deleted, isTrue);
+    });
+  });
+
+  group('RestTimerSheet and RestTimerMiniBar', () {
+    testWidgets('RestTimerSheet shows presets and quick adjust buttons', (tester) async {
+      final timerService = RestTimerService();
+      timerService.stop();
+
+      await tester.pumpWidget(_wrap(RestTimerSheet(timerService: timerService)));
+
+      expect(find.text('Rest Timer'), findsOneWidget);
+      expect(find.text('-15s'), findsOneWidget);
+      expect(find.text('+15s'), findsOneWidget);
+      expect(find.text('30s'), findsOneWidget);
+      expect(find.text('60s'), findsOneWidget);
+      expect(find.text('90s'), findsOneWidget);
+      expect(find.text('120s'), findsOneWidget);
+    });
+
+    testWidgets('RestTimerMiniBar hides when stopped and renders when running', (tester) async {
+      final timerService = RestTimerService();
+      timerService.stop();
+
+      await tester.pumpWidget(_wrap(RestTimerMiniBar(timerService: timerService)));
+      expect(find.text('REST TIMER'), findsNothing);
+
+      timerService.start(60);
+      await tester.pump();
+      expect(find.text('REST TIMER'), findsOneWidget);
+      timerService.stop();
     });
   });
 }
