@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ironlog/models/exercise.dart';
 import 'package:ironlog/services/database_service.dart';
+import 'package:ironlog/utils/app_theme.dart';
 import 'package:ironlog/utils/constants.dart';
 import 'package:ironlog/utils/validation_utils.dart';
 
@@ -50,7 +51,13 @@ class _AddCustomExerciseDialogState extends State<AddCustomExerciseDialog> {
         AppConstants.muscleGroups.where((g) => g != 'All').toList();
 
     return AlertDialog(
-      title: const Text('Add Custom Exercise'),
+      title: Text(
+        'Add Custom Exercise',
+        style: AppTheme.headlineStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -68,7 +75,7 @@ class _AddCustomExerciseDialogState extends State<AddCustomExerciseDialog> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: _selectedMuscleGroup,
+                initialValue: _selectedMuscleGroup,
                 decoration: const InputDecoration(labelText: 'Muscle Group'),
                 items: validMuscleGroups.map((group) {
                   return DropdownMenuItem(
@@ -99,6 +106,7 @@ class _AddCustomExerciseDialogState extends State<AddCustomExerciseDialog> {
           child: const Text('Cancel'),
         ),
         ElevatedButton(
+          style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44)),
           onPressed: _save,
           child: const Text('Save Exercise'),
         ),
@@ -106,9 +114,3 @@ class _AddCustomExerciseDialogState extends State<AddCustomExerciseDialog> {
     );
   }
 }
-
-
-// Rounded input borders
-
-
-// Form bug protection: SingleChildScrollView + Column verified
