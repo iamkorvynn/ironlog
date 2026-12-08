@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:ironlog/services/database_service.dart';
 import 'package:ironlog/services/settings_service.dart';
+import 'package:ironlog/utils/app_theme.dart';
 import 'package:ironlog/utils/constants.dart';
 import 'package:ironlog/widgets/confirm_dialog.dart';
 import 'package:ironlog/widgets/unit_toggle_switch.dart';
@@ -73,42 +74,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (confirm == true && mounted) {
       await _db.clearAllData();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('All user data cleared.')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('All user data cleared.')),
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final settings = _settingsService.settings;
+    final secondary = AppTheme.secondaryTextColor(context);
+    final border = AppTheme.borderColor(context);
+    final isDark = _settingsService.themeMode != 'light';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(
+        title: const Text('Settings'),
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Units & Measurements',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey,
-              ),
-            ),
-            const SizedBox(height: 10),
+            _SectionLabel(label: 'Units & Measurements'),
+            const SizedBox(height: 8),
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Weight Unit',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    Row(
+                      children: [
+                        Icon(Icons.scale_outlined, color: secondary, size: 22),
+                        const SizedBox(width: 12),
+                        const Text(
+                          'Weight Unit',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                     UnitToggleSwitch(
                       currentUnit: settings.weightUnit,
@@ -119,83 +129,174 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
 
-            const SizedBox(height: 24),
-            const Text(
-              'Rest Timer Defaults',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey,
-              ),
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 22),
+            _SectionLabel(label: 'Rest Timer Defaults'),
+            const SizedBox(height: 8),
             Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Default Rest Duration'),
-                        DropdownButton<int>(
-                          value: settings.defaultRestDurationSeconds,
-                          items: AppConstants.defaultRestPresets.map((sec) {
-                            return DropdownMenuItem(
-                              value: sec,
-                              child: Text('${sec}s'),
-                            );
-                          }).toList(),
-                          onChanged: (val) {
-                            if (val != null) {
-                              _settingsService.setDefaultRestSeconds(val);
-                            }
-                          },
+                        Row(
+                          children: [
+                            Icon(Icons.timer_outlined,
+                                color: secondary, size: 22),
+                            const SizedBox(width: 12),
+                            const Text(
+                              'Default Rest Duration',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: AppTheme.isDark(context)
+                                ? const Color(0xFF0C0E12)
+                                : AppTheme.lightSurfaceElevated,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: border),
+                          ),
+                          child: Row(
+                            children: AppConstants.defaultRestPresets.map((sec) {
+                              final selected =
+                                  settings.defaultRestDurationSeconds == sec;
+                              return Expanded(
+                                child: GestureDetector(
+                                  onTap: () => _settingsService
+                                      .setDefaultRestSeconds(sec),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 150),
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 9),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? AppTheme.accentGold
+                                          : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(7),
+                                    ),
+                                    child: Text(
+                                      '${sec}s',
+                                      style: AppTheme.numeralStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w800,
+                                        color: selected
+                                            ? AppTheme.onGold
+                                            : secondary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
                         ),
                       ],
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Vibrate when Rest Ends'),
-                      value: settings.vibrateOnRestEnd,
-                      onChanged: (val) =>
-                          _settingsService.toggleVibration(val),
+                  ),
+                  const Divider(),
+                  SwitchListTile(
+                    secondary:
+                        Icon(Icons.vibration_rounded, color: secondary, size: 22),
+                    title: const Text(
+                      'Vibrate when Rest Ends',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Notification Sound'),
-                      value: settings.soundOnRestEnd,
-                      onChanged: (val) => _settingsService.toggleSound(val),
+                    subtitle: Text(
+                      'Haptic alert at 00:00',
+                      style: TextStyle(fontSize: 12, color: secondary),
                     ),
-                  ],
-                ),
+                    value: settings.vibrateOnRestEnd,
+                    onChanged: (val) => _settingsService.toggleVibration(val),
+                  ),
+                  const Divider(),
+                  SwitchListTile(
+                    secondary: Icon(Icons.notifications_active_outlined,
+                        color: secondary, size: 22),
+                    title: const Text(
+                      'Notification Sound',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      'Play chime when rest timer finishes',
+                      style: TextStyle(fontSize: 12, color: secondary),
+                    ),
+                    value: settings.soundOnRestEnd,
+                    onChanged: (val) => _settingsService.toggleSound(val),
+                  ),
+                ],
               ),
             ),
 
-            const SizedBox(height: 24),
-            const Text(
-              'Data Management',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey,
+            const SizedBox(height: 22),
+            _SectionLabel(label: 'Appearance'),
+            const SizedBox(height: 8),
+            Card(
+              child: SwitchListTile(
+                secondary:
+                    Icon(Icons.dark_mode_outlined, color: secondary, size: 22),
+                title: const Text(
+                  'Dark Mode',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  'High-contrast gym-ready theme',
+                  style: TextStyle(fontSize: 12, color: secondary),
+                ),
+                value: isDark,
+                onChanged: (val) =>
+                    _settingsService.setThemeMode(val ? 'dark' : 'light'),
               ),
             ),
-            const SizedBox(height: 10),
+
+            const SizedBox(height: 22),
+            _SectionLabel(label: 'Data Management'),
+            const SizedBox(height: 8),
             Card(
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.download),
-                    title: const Text('Export Backup (JSON)'),
+                    leading: Icon(Icons.download_rounded, color: secondary),
+                    title: const Text(
+                      'Export Backup (JSON)',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      'Download complete workout history',
+                      style: TextStyle(fontSize: 12, color: secondary),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded, color: secondary),
                     onTap: _exportData,
                   ),
-                  const Divider(height: 1),
+                  const Divider(),
                   ListTile(
-                    leading: const Icon(Icons.delete_forever, color: Colors.redAccent),
+                    leading: const Icon(
+                      Icons.delete_forever_rounded,
+                      color: AppTheme.accentRed,
+                    ),
                     title: const Text(
                       'Clear All Data',
-                      style: TextStyle(color: Colors.redAccent),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.accentRed,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Permanently delete logs and PRs',
+                      style: TextStyle(fontSize: 12, color: secondary),
+                    ),
+                    trailing: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppTheme.accentRed,
                     ),
                     onTap: _clearAllData,
                   ),
@@ -203,22 +304,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 28),
             Center(
               child: Column(
                 children: [
                   Text(
-                    '${AppConstants.appName} v${AppConstants.appVersion}',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey,
+                    '${AppConstants.appName} v1.1.0',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: secondary,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Local-only gym tracker • Built for peak performance',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                    style: TextStyle(fontSize: 12, color: secondary),
                   ),
                 ],
               ),
@@ -230,8 +331,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
+class _SectionLabel extends StatelessWidget {
+  final String label;
 
-// Segmented switch alignment
+  const _SectionLabel({required this.label});
 
-
-// Form bug protection: SingleChildScrollView + Column verified
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.4,
+          color: AppTheme.secondaryTextColor(context),
+        ),
+      ),
+    );
+  }
+}
