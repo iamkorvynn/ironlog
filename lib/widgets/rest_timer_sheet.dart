@@ -13,6 +13,10 @@ class RestTimerSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final secondary = AppTheme.secondaryTextColor(context);
+    final border = AppTheme.borderColor(context);
+    final elevated = AppTheme.elevatedSurfaceColor(context);
+
     return AnimatedBuilder(
       animation: timerService,
       builder: (context, _) {
@@ -20,41 +24,43 @@ class RestTimerSheet extends StatelessWidget {
 
         return SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 40,
+                  width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppTheme.darkCardBorder,
+                    color: border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Rest Timer',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: AppTheme.headlineStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 24),
-                // Circular countdown display
                 SizedBox(
-                  width: 160,
-                  height: 160,
+                  width: 170,
+                  height: 170,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
                       SizedBox(
-                        width: 150,
-                        height: 150,
+                        width: 160,
+                        height: 160,
                         child: CircularProgressIndicator(
                           value: state.isRunning ? state.progress : 1.0,
                           strokeWidth: 8,
                           backgroundColor:
-                              AppTheme.primaryOrange.withValues(alpha: 0.15),
+                              AppTheme.accentGold.withValues(alpha: 0.16),
                           valueColor: const AlwaysStoppedAnimation<Color>(
-                            AppTheme.primaryOrange,
+                            AppTheme.accentGold,
                           ),
                         ),
                       ),
@@ -65,18 +71,21 @@ class RestTimerSheet extends StatelessWidget {
                             state.isRunning
                                 ? state.formattedRemaining
                                 : '00:00',
-                            style: const TextStyle(
-                              fontSize: 36,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.0,
+                            style: AppTheme.numeralStyle(
+                              fontSize: 42,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.5,
                             ),
                           ),
                           Text(
-                            state.isPaused ? 'PAUSED' : 'RESTING',
+                            state.isPaused
+                                ? 'PAUSED'
+                                : (state.isRunning ? 'RESTING' : 'READY'),
                             style: const TextStyle(
                               fontSize: 11,
-                              color: AppTheme.primaryOrangeLight,
-                              fontWeight: FontWeight.w600,
+                              color: AppTheme.accentGold,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.0,
                             ),
                           ),
                         ],
@@ -85,7 +94,6 @@ class RestTimerSheet extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                // Quick add / subtract
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -118,25 +126,45 @@ class RestTimerSheet extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                // Presets
-                const Align(
+                Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'Presets',
+                    'PRESETS',
                     style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textSecondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                      color: secondary,
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 10,
+                const SizedBox(height: 10),
+                Row(
                   children: AppConstants.defaultRestPresets.map((sec) {
-                    return ActionChip(
-                      label: Text('${sec}s'),
-                      onPressed: () => timerService.start(sec),
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: () => timerService.start(sec),
+                          child: Container(
+                            height: 46,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: elevated,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: border),
+                            ),
+                            child: Text(
+                              '${sec}s',
+                              style: AppTheme.numeralStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     );
                   }).toList(),
                 ),
@@ -148,6 +176,3 @@ class RestTimerSheet extends StatelessWidget {
     );
   }
 }
-
-
-// 8dp progress ring stroke

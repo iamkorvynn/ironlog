@@ -21,25 +21,39 @@ class ExerciseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasPr = best1RmPr != null;
+    final secondary = AppTheme.secondaryTextColor(context);
+    final borderColor = hasPr
+        ? AppTheme.accentGold.withValues(alpha: 0.45)
+        : AppTheme.borderColor(context);
+
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: borderColor, width: 1),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           child: Row(
             children: [
               Container(
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryOrange.withValues(alpha: 0.15),
+                  color: hasPr
+                      ? AppTheme.accentGold.withValues(alpha: 0.15)
+                      : AppTheme.elevatedSurfaceColor(context),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
-                  Icons.fitness_center_rounded,
-                  color: AppTheme.primaryOrange,
+                child: Icon(
+                  hasPr
+                      ? Icons.emoji_events_rounded
+                      : Icons.fitness_center_rounded,
+                  color: hasPr ? AppTheme.accentGold : secondary,
                   size: 22,
                 ),
               ),
@@ -48,43 +62,52 @@ class ExerciseCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      exercise.name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            exercise.name,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (hasPr) ...[
+                          const SizedBox(width: 6),
+                          const PrBadge(label: 'PR', isGold: true, fontSize: 10),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppTheme.darkCardBorder,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            exercise.muscleGroup,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppTheme.textSecondary,
-                            ),
+                        Text(
+                          exercise.muscleGroup,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: secondary,
                           ),
                         ),
                         if (exercise.isCustom) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: Colors.blue.withValues(alpha: 0.2),
+                              color: AppTheme.accentGold.withValues(alpha: 0.14),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: const Text(
                               'Custom',
-                              style: TextStyle(fontSize: 10, color: Colors.blue),
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.accentGold,
+                              ),
                             ),
                           ),
                         ],
@@ -93,28 +116,31 @@ class ExerciseCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (best1RmPr != null) ...[
+              const SizedBox(width: 10),
+              if (hasPr)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const PrBadge(label: '1RM'),
-                    const SizedBox(height: 4),
                     Text(
                       UnitConverter.formatWeight(best1RmPr!.value, unit),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                      style: AppTheme.numeralStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
                         color: AppTheme.accentGold,
                       ),
                     ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Best 1RM',
+                      style: TextStyle(fontSize: 11, color: secondary),
+                    ),
                   ],
+                )
+              else
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: secondary,
                 ),
-              ] else ...[
-                const Icon(
-                  Icons.chevron_right,
-                  color: AppTheme.textSecondary,
-                ),
-              ],
             ],
           ),
         ),
@@ -122,6 +148,3 @@ class ExerciseCard extends StatelessWidget {
     );
   }
 }
-
-
-// 16dp rounded corner cards

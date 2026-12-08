@@ -19,15 +19,16 @@ class RestTimerMiniBar extends StatelessWidget {
         if (!timerService.isRunning) return const SizedBox.shrink();
 
         final state = timerService.state;
+        final secondary = AppTheme.secondaryTextColor(context);
 
         return Material(
           elevation: 8,
-          color: AppTheme.darkSurfaceElevated,
+          color: AppTheme.cardColor(context),
           child: InkWell(
             onTap: () {
               showModalBottomSheet(
                 context: context,
-                backgroundColor: AppTheme.darkSurface,
+                backgroundColor: AppTheme.cardColor(context),
                 shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                 ),
@@ -38,7 +39,7 @@ class RestTimerMiniBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: const BoxDecoration(
                 border: Border(
-                  top: BorderSide(color: AppTheme.primaryOrange, width: 2),
+                  top: BorderSide(color: AppTheme.accentGold, width: 2),
                 ),
               ),
               child: Row(
@@ -50,15 +51,15 @@ class RestTimerMiniBar extends StatelessWidget {
                         value: state.progress,
                         strokeWidth: 3,
                         backgroundColor:
-                            AppTheme.primaryOrange.withValues(alpha: 0.2),
+                            AppTheme.accentGold.withValues(alpha: 0.2),
                         valueColor: const AlwaysStoppedAnimation<Color>(
-                          AppTheme.primaryOrange,
+                          AppTheme.accentGold,
                         ),
                       ),
                       const Icon(
                         Icons.timer_outlined,
                         size: 16,
-                        color: AppTheme.primaryOrangeLight,
+                        color: AppTheme.accentGold,
                       ),
                     ],
                   ),
@@ -67,18 +68,21 @@ class RestTimerMiniBar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
-                        'Rest Timer',
+                      Text(
+                        'REST TIMER',
                         style: TextStyle(
-                          fontSize: 11,
-                          color: AppTheme.textSecondary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                          color: secondary,
                         ),
                       ),
                       Text(
                         state.formattedRemaining,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                        style: AppTheme.numeralStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.accentGold,
                         ),
                       ),
                     ],
@@ -86,8 +90,10 @@ class RestTimerMiniBar extends StatelessWidget {
                   const Spacer(),
                   IconButton(
                     icon: Icon(
-                      state.isPaused ? Icons.play_arrow : Icons.pause,
-                      color: AppTheme.primaryOrange,
+                      state.isPaused
+                          ? Icons.play_arrow_rounded
+                          : Icons.pause_rounded,
+                      color: AppTheme.accentGold,
                     ),
                     onPressed: () {
                       if (state.isPaused) {
@@ -98,7 +104,7 @@ class RestTimerMiniBar extends StatelessWidget {
                     },
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: AppTheme.textSecondary),
+                    icon: Icon(Icons.close_rounded, color: secondary),
                     onPressed: () => timerService.stop(),
                   ),
                 ],
@@ -110,6 +116,3 @@ class RestTimerMiniBar extends StatelessWidget {
     );
   }
 }
-
-
-// Elevation polish

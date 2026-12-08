@@ -93,104 +93,149 @@ class _SetRowWidgetState extends State<SetRowWidget> {
   @override
   Widget build(BuildContext context) {
     final isDone = widget.set.isCompleted;
+    final secondary = AppTheme.secondaryTextColor(context);
+    final elevated = AppTheme.elevatedSurfaceColor(context);
+    final border = AppTheme.borderColor(context);
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: isDone
-            ? AppTheme.accentGreen.withValues(alpha: 0.08)
-            : AppTheme.darkSurfaceElevated,
-        borderRadius: BorderRadius.circular(10),
+            ? AppTheme.accentGreen.withValues(alpha: 0.10)
+            : AppTheme.cardColor(context),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isDone
-              ? AppTheme.accentGreen.withValues(alpha: 0.3)
-              : Colors.transparent,
+              ? AppTheme.accentGreen.withValues(alpha: 0.45)
+              : border,
+          width: isDone ? 1.5 : 1,
         ),
       ),
       child: Row(
         children: [
-          // Set index
+          // Large set badge
           Container(
-            width: 28,
-            height: 28,
+            width: 42,
+            height: 50,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: isDone
                   ? AppTheme.accentGreen.withValues(alpha: 0.2)
-                  : AppTheme.darkCardBorder,
-              shape: BoxShape.circle,
+                  : elevated,
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
               '${widget.set.setOrder}',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: isDone ? AppTheme.accentGreen : Colors.white,
+              style: AppTheme.numeralStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: isDone ? AppTheme.accentGreen : secondary,
               ),
             ),
           ),
-          const SizedBox(width: 10),
-          // Weight input
+          const SizedBox(width: 8),
+          // Large weight input
           Expanded(
             flex: 3,
-            child: TextField(
-              controller: _weightController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              style: const TextStyle(fontSize: 14),
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: '0',
-                suffixText: widget.unit,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: SizedBox(
+              height: 50,
+              child: TextField(
+                controller: _weightController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                textAlign: TextAlign.center,
+                style: AppTheme.numeralStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
+                decoration: InputDecoration(
+                  hintText: '0',
+                  suffixText: widget.unit,
+                  suffixStyle: TextStyle(
+                    fontSize: 11,
+                    color: secondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                ),
+                onChanged: (_) => _onFieldsChanged(),
               ),
-              onChanged: (_) => _onFieldsChanged(),
             ),
           ),
           const SizedBox(width: 8),
-          // Reps input
+          // Large reps input
           Expanded(
             flex: 2,
-            child: TextField(
-              controller: _repsController,
-              keyboardType: TextInputType.number,
-              style: const TextStyle(fontSize: 14),
-              decoration: const InputDecoration(
-                isDense: true,
-                hintText: '0',
-                suffixText: 'reps',
-                contentPadding:
-                    EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: SizedBox(
+              height: 50,
+              child: TextField(
+                controller: _repsController,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                style: AppTheme.numeralStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
+                decoration: InputDecoration(
+                  hintText: '0',
+                  suffixText: 'r',
+                  suffixStyle: TextStyle(
+                    fontSize: 11,
+                    color: secondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                ),
+                onChanged: (_) => _onFieldsChanged(),
               ),
-              onChanged: (_) => _onFieldsChanged(),
             ),
           ),
           const SizedBox(width: 8),
-          // Checkmark toggle
-          IconButton(
-            icon: Icon(
-              isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-              color: isDone ? AppTheme.accentGreen : AppTheme.textSecondary,
-              size: 26,
+          // Sweaty-hands 50x50 check-off button
+          Material(
+            color: isDone ? AppTheme.accentGreen : elevated,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: widget.onToggleComplete,
+              child: Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isDone ? AppTheme.accentGreen : border,
+                  ),
+                ),
+                child: Icon(
+                  Icons.check_rounded,
+                  color: isDone ? AppTheme.onGreen : secondary,
+                  size: 28,
+                ),
+              ),
             ),
-            onPressed: widget.onToggleComplete,
           ),
-          // Delete
-          IconButton(
-            icon: const Icon(
-              Icons.close,
-              size: 18,
-              color: AppTheme.textSecondary,
+          const SizedBox(width: 4),
+          // Delete button with accessible 48dp height
+          SizedBox(
+            width: 36,
+            height: 50,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: const Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: AppTheme.accentRed,
+              ),
+              tooltip: 'Remove set',
+              onPressed: widget.onDelete,
             ),
-            onPressed: widget.onDelete,
           ),
         ],
       ),
     );
   }
 }
-
-
-// 48dp minimum accessible touch target
